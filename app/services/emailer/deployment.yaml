@@ -1,0 +1,58 @@
+# ================================================================
+#  DEPLOYMENT — Emailer Service (consommateur RabbitMQ)
+#  - 1 réplique (traitement asynchrone des messages)
+#  - Pas de port exposé : uniquement consommateur de queue
+#  - Credentials RabbitMQ injectés depuis le Secret
+# ================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: emailer-service
+  namespace: micro-lab
+  labels:
+    app: emailer-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: emailer-service
+
+  template:
+    metadata:
+      labels:
+        app: emailer-service
+    spec:
+      containers:
+        - name: emailer-service
+          image: emailer-service:latest
+          imagePullPolicy: Never
+
+          env:
+            - name: BROKER_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: BROKER_HOST
+            - name: BROKER_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: BROKER_PORT
+            - name: BROKER_USER
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: RABBITMQ_USER
+            - name: BROKER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: RABBITMQ_PASSWORD
+
+          # Liveness uniquement (pas de readiness : pas de trafic entrant)
+          livenessProbe:
+            exec:
+              command: ["pgrep", "-f", "emailer"]
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3

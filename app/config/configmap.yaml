@@ -1,0 +1,28 @@
+# ================================================================
+#  CONFIGMAP — Configuration centralisée (données non sensibles)
+#  Injecté dans tous les services qui en ont besoin.
+# ================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: micro-lab
+data:
+  # ── Broker RabbitMQ ───────────────────────────────────────────
+  BROKER_HOST: "rabbitmq"
+  BROKER_PORT: "5672"
+
+  # ── Auth Service ──────────────────────────────────────────────
+  AUTH_DB_HOST: "auth-db-service"
+  AUTH_DB_PORT: "3306"
+  AUTH_DB_NAME: "authdb"
+  AUTH_SERVICE_PORT: "8081"
+
+  # ── Profile Service ───────────────────────────────────────────
+  PROFILE_DB_HOST: "profile-db-service"
+  PROFILE_DB_PORT: "5432"
+  PROFILE_DB_NAME: "profiledb"
+  PROFILE_SERVICE_PORT: "8082"
+
+  # ── Gateway ───────────────────────────────────────────────────
+  GATEWAY_PORT: "8080"

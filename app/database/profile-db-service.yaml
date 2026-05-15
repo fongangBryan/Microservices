@@ -1,0 +1,15 @@
+# ================================================================
+#  SERVICE — Profile DB (ClusterIP — interne uniquement)
+# ================================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: profile-db-service
+  namespace: micro-lab
+spec:
+  type: ClusterIP
+  selector:
+    app: profile-db
+  ports:
+    - port: 5432
+      targetPort: 5432

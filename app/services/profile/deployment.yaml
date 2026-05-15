@@ -1,0 +1,103 @@
+# ================================================================
+#  DEPLOYMENT — Profile Service (port 8082)
+#  - 2 répliques
+#  - Rolling Update : max 25% indisponibles
+#  - Variables injectées depuis ConfigMap + Secret
+#  - Liveness + Readiness probes sur /health
+# ================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: profile-service
+  namespace: micro-lab
+  labels:
+    app: profile-service
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 25%
+      maxSurge: 1
+
+  selector:
+    matchLabels:
+      app: profile-service
+
+  template:
+    metadata:
+      labels:
+        app: profile-service
+    spec:
+      containers:
+        - name: profile-service
+          image: profile-service:latest
+          imagePullPolicy: Never          # Image buildée localement
+          ports:
+            - containerPort: 8082
+
+          env:
+            # ── Base de données ──────────────────────────────────
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: PROFILE_DB_HOST
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: PROFILE_DB_PORT
+            - name: DB_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: PROFILE_DB_NAME
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: PROFILE_DB_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: PROFILE_DB_PASSWORD
+
+            # ── RabbitMQ ─────────────────────────────────────────
+            - name: BROKER_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: BROKER_HOST
+            - name: BROKER_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: BROKER_PORT
+            - name: BROKER_USER
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: RABBITMQ_USER
+            - name: BROKER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: RABBITMQ_PASSWORD
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8082
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8082
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3

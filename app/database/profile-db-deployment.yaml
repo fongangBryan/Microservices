@@ -1,0 +1,68 @@
+# ================================================================
+#  DEPLOYMENT — Profile DB (PostgreSQL 15)
+#  - Credentials injectés depuis le Secret app-secrets
+#  - Données persistées via PVC profile-db-pvc
+# ================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: profile-db
+  namespace: micro-lab
+  labels:
+    app: profile-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: profile-db
+  template:
+    metadata:
+      labels:
+        app: profile-db
+    spec:
+      containers:
+        - name: profile-db
+          image: postgres:15-alpine
+          ports:
+            - containerPort: 5432
+
+          env:
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: PROFILE_DB_NAME
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: PROFILE_DB_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: PROFILE_DB_PASSWORD
+
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "profileuser", "-d", "profiledb"]
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            failureThreshold: 6
+
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "profileuser", "-d", "profiledb"]
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+
+          volumeMounts:
+            - name: profile-db-data
+              mountPath: /var/lib/postgresql/data
+              subPath: postgres
+
+      volumes:
+        - name: profile-db-data
+          persistentVolumeClaim:
+            claimName: profile-db-pvc

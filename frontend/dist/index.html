@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Microservices Lab</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 60px auto; }
+    button { padding: 8px 16px; margin: 4px; cursor: pointer; }
+    pre { background: #f4f4f4; padding: 12px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Microservices Lab — Frontend</h1>
+
+  <h2>Auth Service</h2>
+  <button onclick="call('/api/auth/health')">Health Auth</button>
+
+  <h2>Profile Service</h2>
+  <button onclick="call('/api/profile/health')">Health Profile</button>
+
+  <pre id="output">En attente...</pre>
+
+  <script>
+    async function call(path) {
+      try {
+        const res = await fetch(path);
+        const data = await res.json();
+        document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+      } catch (e) {
+        document.getElementById('output').textContent = 'Erreur : ' + e.message;
+      }
+    }
+  </script>
+</body>
+</html>

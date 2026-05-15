@@ -1,0 +1,16 @@
+# ================================================================
+#  SERVICE — Frontend (LoadBalancer)
+#  Seul point d'entrée externe → http://localhost
+# ================================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+  namespace: micro-lab
+spec:
+  type: LoadBalancer
+  selector:
+    app: frontend
+  ports:
+    - port: 80
+      targetPort: 80

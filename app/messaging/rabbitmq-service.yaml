@@ -1,0 +1,22 @@
+# ================================================================
+#  SERVICE — RabbitMQ
+#  - Port 5672  : AMQP interne (ClusterIP)
+#  - Port 15672 : Management UI (NodePort → accès depuis le navigateur)
+# ================================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq
+  namespace: micro-lab
+spec:
+  type: NodePort
+  selector:
+    app: rabbitmq
+  ports:
+    - name: amqp
+      port: 5672
+      targetPort: 5672
+    - name: management
+      port: 15672
+      targetPort: 15672
+      nodePort: 31672       # Accès UI → http://localhost:31672
